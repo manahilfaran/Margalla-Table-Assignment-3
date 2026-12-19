@@ -56,7 +56,13 @@ router.get('/', async (req, res, next) => {
     }
     if (needsReview === 'true') filter.lastReviewedAt = { $lt: reviewCutoff() };
 
-    const sortBy = { name: { name: 1 }, price: { price: 1 }, updated: { updatedAt: -1 } }[sort] || { name: 1 };
+    const sortBy = {
+      name: { name: 1 },
+      price: { price: 1 },
+      price_desc: { price: -1 },
+      updated: { updatedAt: -1 },
+      oldest: { lastReviewedAt: 1 },
+    }[sort] || { name: 1 };
     const dishes = await populateOwner(Dish.find(filter).collation({ locale: 'en' }).sort(sortBy));
     res.json({ dishes: dishes.map((d) => present(d, req.user)) });
   } catch (err) {
